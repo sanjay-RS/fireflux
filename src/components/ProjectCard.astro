@@ -1,0 +1,118 @@
+---
+interface Props {
+  href: string;
+  number: string;
+  title: string;
+  category: string;
+  cover: string;
+  coverAlt?: string;
+  class?: string;
+}
+const { href, number, title, category, cover, coverAlt, class: cls } = Astro.props;
+---
+
+<a class:list={['project-card', cls]} href={href} data-cursor="View">
+  <div class="project-card_image" data-image-reveal data-skew>
+    <div class="project-card_zoom">
+      <img class="project-card_media" src={cover} alt={coverAlt ?? `${title} project preview`} loading="lazy" decoding="async" width="1600" height="900" />
+    </div>
+    <span class="project-card_cursor text-style-label" aria-hidden="true">View</span>
+  </div>
+  <div class="project-card_info" data-reveal>
+    <div class="project-card_heading">
+      <span class="text-style-label text-color-secondary">{number}</span>
+      <h3 class="project-card_title heading-style-h2">{title}</h3>
+    </div>
+    <p class="text-style-meta text-color-secondary">{category}</p>
+  </div>
+</a>
+
+<style>
+  .project-card {
+    display: grid;
+    /* minmax(0, …) stops long titles from stretching the card past its column */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+    min-width: 0;
+  }
+  .project-card_image {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: clip;
+    border-radius: var(--radius-sm);
+    background: var(--color-background-secondary);
+  }
+  /* Hover zoom lives on the wrapper; GSAP owns the img transform (reveal + parallax) */
+  .project-card_zoom {
+    width: 100%;
+    height: 100%;
+    transition: transform var(--duration-reveal) var(--ease-out);
+  }
+  .project-card_media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  :global(html.has-cursor) .project-card_cursor {
+    display: none; /* the custom cursor shows "View" instead */
+  }
+  .project-card_cursor {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 6rem;
+    height: 6rem;
+    border-radius: var(--radius-full);
+    background: var(--color-accent-primary);
+    color: var(--color-text-on-accent);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform var(--duration-ui) var(--ease-expo);
+    pointer-events: none;
+  }
+  .project-card_info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--spacing-8) var(--spacing-24);
+    padding-top: var(--spacing-16);
+    border-top: 0.0625rem solid var(--color-border-default);
+  }
+  .project-card_heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+  .project-card_info > p {
+    margin-left: auto;
+    text-align: right;
+  }
+  .project-card_title {
+    transition: color var(--duration-micro) var(--ease-in-out);
+  }
+  @media (hover: hover) {
+    .project-card:hover .project-card_zoom {
+      transform: scale(1.06);
+    }
+    .project-card:hover .project-card_cursor {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .project-card:hover .project-card_title {
+      color: var(--color-accent-primary);
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    .project-card_info {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--spacing-8);
+    }
+    .project-card_info > p {
+      margin-left: 0;
+      text-align: left;
+    }
+  }
+</style>

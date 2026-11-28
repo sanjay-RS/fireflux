@@ -1,0 +1,141 @@
+---
+// Project detail. First-pass template: hero, meta, cover, body, next project.
+// The full 9-section case study from Figma comes in the next pass.
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectMeta from '../../components/ProjectMeta.astro';
+import ArrowButton from '../../components/ArrowButton.astro';
+import FluxLine from '../../components/FluxLine.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: projects[(i + 1) % projects.length], index: i + 1 },
+  }));
+}
+
+const { project, next, index } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+---
+
+<Base title={`${d.title} — Case Study | FIREFLUX`} description={d.summary} image={d.cover.endsWith('.svg') ? undefined : d.cover} cta={false}>
+  <section class="padding-global detail-hero">
+    <div class="container-large detail-hero_inner">
+      <p class="text-style-meta text-color-secondary"><a href="/work">Work</a> / {String(index).padStart(2, '0')}</p>
+      <h1 class="heading-style-display-xl" data-lines><span class="line-mask"><span>{d.title}</span></span></h1>
+      <dl class="detail-meta" data-reveal>
+        <ProjectMeta label="Client" value={d.client} />
+        <ProjectMeta label="Year" value={String(d.year)} />
+        <ProjectMeta label="Services" value={d.services.join(', ')} />
+        <ProjectMeta label="Technology" value={d.technology.join(', ')} />
+      </dl>
+      <div class="detail-cover" data-reveal>
+        <img src={d.cover} alt={d.coverAlt ?? `${d.title} project preview`} width="1600" height="900" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section padding-global">
+    <div class="container-large detail-body">
+      <p class="heading-style-h2">{d.summary}</p>
+      <div class="detail-content text-size-large text-color-secondary"><Content /></div>
+    </div>
+  </section>
+
+  <section class="padding-global detail-next">
+    <FluxLine class="detail-next_flux" />
+    <div class="container-large detail-next_inner">
+      <p class="text-style-label text-color-secondary">Next project</p>
+      <div class="detail-next_row">
+        <a class="heading-style-display-xl" href={`/work/${next.id}`}>{next.data.title}</a>
+        <ArrowButton href={`/work/${next.id}`} label={`View ${next.data.title}`} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .detail-hero {
+    padding-block: var(--spacing-96);
+  }
+  .detail-hero_inner {
+    display: grid;
+    gap: var(--spacing-64);
+  }
+  .detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-32) var(--spacing-96);
+    margin: 0;
+    padding-top: var(--spacing-24);
+    border-top: 0.0625rem solid var(--color-border-default);
+  }
+  .detail-cover {
+    aspect-ratio: 16 / 9;
+    overflow: clip;
+    border-radius: var(--radius-sm);
+  }
+  .detail-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .detail-body {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--grid-gutter);
+  }
+  .detail-content {
+    max-width: 41.25rem;
+  }
+  .detail-next {
+    position: relative;
+    padding-block: var(--section-space);
+    border-top: 0.0625rem solid var(--color-border-default);
+    overflow: clip;
+  }
+  .detail-next :global(.detail-next_flux) {
+    position: absolute;
+    top: 1.25rem;
+    left: 0;
+  }
+  .detail-next_inner {
+    display: grid;
+    gap: var(--spacing-48);
+  }
+  .detail-next_row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--spacing-32);
+  }
+  .detail-next_row a:first-child {
+    transition: color var(--duration-micro) var(--ease-in-out);
+  }
+  .detail-next_row a:first-child:hover {
+    color: var(--color-accent-primary);
+  }
+  @media (max-width: 47.9375rem) {
+    .detail-next {
+      padding-block: var(--spacing-96) var(--spacing-64);
+    }
+    .detail-hero {
+      padding-block: var(--spacing-48) 0;
+    }
+    .detail-hero_inner {
+      gap: var(--spacing-32);
+    }
+    .detail-meta {
+      gap: var(--spacing-24) var(--spacing-48);
+    }
+    .detail-next_inner {
+      gap: var(--spacing-24);
+    }
+    .detail-body {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-32);
+    }
+  }
+</style>

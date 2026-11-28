@@ -1,0 +1,22 @@
+---
+interface Props {
+  label: string;
+  value: string;
+}
+const { label, value } = Astro.props;
+---
+
+<div class="project-meta">
+  <dt class="text-style-label text-color-secondary">{label}</dt>
+  <dd class="text-size-regular">{value}</dd>
+</div>
+
+<style>
+  .project-meta {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+  dd {
+    margin: 0;
+  }
+</style>

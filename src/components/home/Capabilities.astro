@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import SectionLabel from '../SectionLabel.astro';
+import TextLink from '../TextLink.astro';
+import ServiceRow from '../ServiceRow.astro';
+
+interface Props {
+  services: CollectionEntry<'services'>[];
+  total: number;
+}
+const { services, total } = Astro.props;
+---
+
+<section class="section padding-global">
+  <div class="container-large">
+    <div class="section-header">
+      <div class="section-header_title">
+        <SectionLabel number="03" title="Capabilities" />
+        <h2 class="heading-style-display-l" data-lines>
+          <span class="line-mask"><span>What we <span class="text-color-accent">build</span></span></span>
+        </h2>
+      </div>
+      <TextLink href="/services">All {total} services</TextLink>
+    </div>
+    <ul class="hover-list" data-hover-list>
+      {
+        services.map((s, i) => (
+          <ServiceRow number={String(i + 1).padStart(2, '0')} title={s.data.title} description={s.data.description} />
+        ))
+      }
+    </ul>
+  </div>
+</section>

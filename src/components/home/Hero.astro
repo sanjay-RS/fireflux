@@ -1,0 +1,293 @@
+---
+import { site } from '../../data/site';
+import Button from '../Button.astro';
+import FluxLine from '../FluxLine.astro';
+
+interface Props {
+  covers: string[]; // 8 images, 16:9
+}
+const { covers } = Astro.props;
+
+// 8 tiles on an ellipse, every 45°, starting at the top. Cardinal tiles are larger.
+const tiles = covers.slice(0, 8).map((src, i) => {
+  const a = ((-90 + 45 * i) * Math.PI) / 180;
+  return { src, x: Math.cos(a).toFixed(4), y: Math.sin(a).toFixed(4), w: i % 2 ? '12.5rem' : '15rem' };
+});
+---
+
+<section class="hero" data-hero>
+  <div class="hero_glow" aria-hidden="true" data-hero-glow></div>
+  <div class="hero_stage">
+    <svg class="hero_orbit" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true" data-hero-orbit>
+      <defs>
+        <linearGradient id="hero-orbit-gradient" x1="0" y1="0" x2="1" y2="0" gradientTransform="rotate(0 0.5 0.5)">
+          <stop offset="0" stop-color="#ff5a1f" stop-opacity="0"></stop>
+          <stop offset="0.2" stop-color="#ff8a1f"></stop>
+          <stop offset="0.55" stop-color="#f0321e"></stop>
+          <stop offset="0.85" stop-color="#6e7bff"></stop>
+          <stop offset="1" stop-color="#6e7bff" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <ellipse cx="50" cy="50" rx="49.8" ry="49.8" stroke="url(#hero-orbit-gradient)" stroke-width="1.5" vector-effect="non-scaling-stroke"
+      ></ellipse>
+    </svg>
+
+    <div class="hero_copy">
+      <div class="hero_copy-inner" data-hero-copy>
+        <p class="text-style-label text-color-secondary" data-hero-fade>Creative Technology</p>
+        <h1 class="hero_title heading-style-h1">
+          <!-- Desktop: 3 lines. Mobile: 4 balanced lines (the <br>s switch per breakpoint). -->
+          <span class="line-mask"><span>We design and</span></span>{' '}
+          <br class="hero_br is-mobile" />
+          <span class="line-mask"><span>build</span></span>{' '}
+          <br class="hero_br is-desktop" />
+          <span class="line-mask"><span>digital</span></span>{' '}
+          <br class="hero_br is-mobile" />
+          <span class="line-mask"><span>experiences that</span></span>
+          <br />
+          <span class="line-mask"><span class="text-color-accent">move.</span></span>
+        </h1>
+        <div class="hero_ctas" data-hero-fade>
+          <Button href="/work">View selected work</Button>
+          <Button href="/contact" variant="secondary">Start a project</Button>
+        </div>
+      </div>
+    </div>
+
+    <ul class="hero_tiles" aria-label="Selected work previews">
+      {
+        tiles.map((t) => (
+          <li class="hero_tile" style={`--x:${t.x};--y:${t.y};--w:${t.w}`} data-hero-tile>
+            <img src={t.src} alt="" width="1600" height="900" decoding="async" />
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="hero_meta padding-global">
+      <p class="hero_meta-text text-size-small" data-hero-fade>
+        Design, Webflow, creative development, GSAP and performance. AI-assisted workflows, modern frontend experiments.
+      </p>
+      <p class="hero_scroll text-style-label" data-hero-fade><span aria-hidden="true"></span>Scroll</p>
+      <p class="hero_meta-text is-right text-style-meta text-color-secondary" data-hero-fade>
+        {site.location}<br />{site.availability}
+      </p>
+    </div>
+  </div>
+
+  <div class="hero_wordmark-wrap" aria-hidden="true">
+    <p class="hero_wordmark" data-wordmark><span>FIRE</span><span>FLUX</span></p>
+    <FluxLine class="hero_flux" />
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: clip;
+  }
+  .hero_stage {
+    --rx: min(38.75rem, 43vw);
+    --ry: 25rem;
+    --cy: 32.5rem;
+    position: relative;
+    height: 68rem;
+  }
+  .hero_orbit {
+    position: absolute;
+    left: calc(50% - var(--rx));
+    top: calc(var(--cy) - var(--ry));
+    width: calc(var(--rx) * 2);
+    height: calc(var(--ry) * 2);
+    overflow: visible;
+  }
+  .hero_glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 46rem;
+    height: 46rem;
+    margin: -23rem 0 0 -23rem;
+    border-radius: var(--radius-full);
+    background: radial-gradient(closest-side, rgb(255 90 31 / 0.16), rgb(240 50 30 / 0.05) 55%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .hero_copy {
+    position: absolute;
+    top: var(--cy);
+    left: 50%;
+    z-index: 2;
+    width: min(60rem, 100% - var(--page-margin) * 2);
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+  }
+  .hero_copy-inner {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-32);
+  }
+  .hero_copy :global(a),
+  .hero_copy :global(button) {
+    pointer-events: auto;
+  }
+  /* JS drives the tiles around the ellipse (desktop only) */
+  .hero:global(.is-orbit-live) .hero_tile {
+    left: 50%;
+    top: var(--cy);
+    will-change: transform, opacity;
+  }
+  .hero_title {
+    max-width: 60rem;
+  }
+  .hero_title :global(.line-mask) {
+    display: inline-block;
+    vertical-align: top;
+  }
+  .hero_br.is-mobile {
+    display: none;
+  }
+  .hero_ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--spacing-16);
+  }
+  .hero_tile {
+    position: absolute;
+    left: calc(50% + var(--x) * var(--rx));
+    top: calc(var(--cy) + var(--y) * var(--ry));
+    width: var(--w);
+    aspect-ratio: 16 / 9;
+    margin-left: calc(var(--w) / -2);
+    margin-top: calc(var(--w) * -0.28125);
+    border-radius: var(--radius-sm);
+    overflow: clip;
+    background: var(--color-background-secondary);
+  }
+  .hero_tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero_meta {
+    position: absolute;
+    inset: auto 0 0 0;
+    max-width: calc(var(--container-large) + var(--page-margin) * 2);
+    margin-inline: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--spacing-24);
+  }
+  .hero_meta-text {
+    max-width: 23.75rem;
+  }
+  .hero_meta-text.is-right {
+    text-align: right;
+  }
+  .hero_scroll {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+  }
+  .hero_scroll span {
+    width: 0.0625rem;
+    height: 2rem;
+    background: currentColor;
+  }
+  .hero_wordmark-wrap {
+    position: relative;
+    margin-top: var(--spacing-32);
+    padding-bottom: var(--spacing-32);
+  }
+  .hero_wordmark {
+    font-family: var(--font-display);
+    font-size: min(19.7vw, 18rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-align: center;
+    white-space: nowrap;
+    overflow: clip;
+  }
+  .hero_wordmark span:first-child {
+    font-weight: 600;
+  }
+  .hero_wordmark span:last-child {
+    font-weight: 300;
+  }
+  .hero_wordmark-wrap :global(.hero_flux) {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+  }
+
+  /* Tablet and mobile: the orbit becomes a horizontal strip */
+  @media (max-width: 61.9375rem) {
+    .hero_stage {
+      height: auto;
+      display: grid;
+      gap: var(--spacing-48);
+      padding-top: var(--spacing-64);
+    }
+    .hero_orbit {
+      display: none;
+    }
+    .hero_copy {
+      position: static;
+      transform: none;
+      width: auto;
+      margin-inline: var(--page-margin);
+      text-align: left;
+      pointer-events: auto;
+    }
+    .hero_copy-inner {
+      justify-items: start;
+    }
+    .hero_glow {
+      display: none;
+    }
+    .hero_ctas {
+      justify-content: flex-start;
+    }
+    .hero_tiles {
+      display: flex;
+      gap: var(--spacing-12);
+      padding-inline: var(--page-margin);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .hero_tile {
+      position: static;
+      flex: 0 0 auto;
+      width: min(70vw, 22rem);
+      margin: 0;
+      scroll-snap-align: start;
+    }
+    .hero_meta {
+      position: static;
+    }
+    .hero_scroll {
+      display: none;
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    .hero_br.is-mobile {
+      display: inline;
+    }
+    .hero_br.is-desktop {
+      display: none;
+    }
+    .hero_meta {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .hero_meta-text.is-right {
+      text-align: left;
+    }
+  }
+</style>

@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<Base
+  title="Work — Selected Projects | FIREFLUX"
+  description="Selected FIREFLUX projects: web design, Webflow and Astro builds, CMS, and GSAP motion work."
+>
+  <PageHero title="Work" count={num(projects.length - 1)} intro="A gallery, not a grid. Hover a piece to play it. Click to walk in." />
+  <section class="padding-global gallery">
+    <div class="container-large gallery_grid">
+      {
+        projects.map((p, i) => (
+          <ProjectCard
+            class={`gallery_item is-${i % 4}`}
+            href={`/work/${p.id}`}
+            number={num(i)}
+            title={p.data.title}
+            category={p.data.services.join(' · ')}
+            cover={p.data.cover}
+            coverAlt={p.data.coverAlt}
+          />
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .gallery {
+    padding-bottom: var(--section-space);
+  }
+  /* 12-column grid, staggered 7 / 5 pairs */
+  .gallery_grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--spacing-128) var(--grid-gutter);
+  }
+  .gallery_grid :global(.gallery_item.is-0) {
+    grid-column: span 7;
+  }
+  .gallery_grid :global(.gallery_item.is-1) {
+    grid-column: span 5;
+    margin-top: var(--spacing-160);
+    align-self: start;
+  }
+  .gallery_grid :global(.gallery_item.is-2) {
+    grid-column: span 5;
+    margin-top: var(--spacing-96);
+    align-self: start;
+  }
+  .gallery_grid :global(.gallery_item.is-3) {
+    grid-column: span 7;
+  }
+  @media (max-width: 47.9375rem) {
+    .gallery_grid {
+      grid-template-columns: minmax(0, 1fr); /* 12 columns × a 64px gap overflowed small screens */
+      gap: var(--spacing-64);
+    }
+    .gallery_grid :global(.gallery_item) {
+      grid-column: 1 / -1 !important;
+      margin-top: 0 !important;
+    }
+  }
+</style>

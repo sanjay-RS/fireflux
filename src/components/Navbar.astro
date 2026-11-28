@@ -1,0 +1,346 @@
+---
+import Logo from './Logo.astro';
+import TextLink from './TextLink.astro';
+import { site, nav } from '../data/site';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+
+<header class="navbar" data-nav>
+  <div class="navbar_inner padding-global">
+    <Logo href="/" class="navbar_logo is-desktop" />
+    <Logo href="/" type="compact" class="navbar_logo is-mobile" />
+
+    <nav class="navbar_links" aria-label="Main">
+      {
+        nav.map((l) => (
+          <a
+            class:list={['navbar_link', { 'is-active': isActive(l.href) }]}
+            href={l.href}
+            data-text={l.label}
+            aria-current={isActive(l.href) ? 'page' : undefined}
+          >
+            <span>{l.label}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="navbar_right">
+      <p class="navbar_status text-style-meta text-color-secondary">
+        <span class="navbar_status-dot" aria-hidden="true"></span>{site.availability}
+      </p>
+      <TextLink href="/contact">Start a project</TextLink>
+    </div>
+
+    <button class="menu-button text-style-label" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-button>
+      <span class="menu-button_label" aria-hidden="true">
+        <span>Menu</span>
+        <span>Close</span>
+      </span>
+      <span class="visually-hidden" data-menu-label>Open menu</span>
+      <span class="menu-button_icon" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+
+  <!-- Closed state is `inert` (not focusable, hidden from screen readers) and clipped away. -->
+  <div class="mobile-menu" id="mobile-menu" data-menu inert>
+    <nav aria-label="Mobile">
+      <ul class="mobile-menu_links padding-global">
+        {
+          nav.map((l, i) => (
+            <li style={`--i:${i}`}>
+              <a class="mobile-menu_link" href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>
+                <span class="text-style-label text-color-secondary">0{i + 1}</span>
+                <span class:list={['mobile-menu_title', { 'text-color-accent': isActive(l.href) }]}>{l.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="mobile-menu_footer padding-global" style={`--i:${nav.length}`}>
+      <p class="navbar_status text-style-meta text-color-secondary">
+        <span class="navbar_status-dot" aria-hidden="true"></span>{site.availability}
+      </p>
+      <ul class="mobile-menu_social text-size-small">
+        <li><a href={`mailto:${site.email}`}>Email</a></li>
+        {site.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+  if (button && menu && label) {
+    const set = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      menu.classList.toggle('is-open', open);
+      menu.inert = !open;
+      label.textContent = open ? 'Close menu' : 'Open menu';
+      document.documentElement.classList.toggle('is-menu-open', open);
+      window.dispatchEvent(new CustomEvent('ff:menu', { detail: open })); // pauses smooth scroll
+    };
+    button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        set(false);
+        button.focus();
+      }
+    });
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+    // Leaving the mobile breakpoint with the menu open: close it
+    window.matchMedia('(min-width: 62rem)').addEventListener('change', (e) => e.matches && set(false));
+  }
+</script>
+
+<style>
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--color-background-primary);
+    transition: transform var(--duration-ui) var(--ease-out);
+  }
+  .navbar:global(.is-hidden) {
+    transform: translateY(-100%);
+  }
+  :global(html.is-menu-open) .navbar {
+    transform: none; /* never hide the bar while the menu is open */
+  }
+  .navbar_inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-24);
+    max-width: calc(var(--container-large) + var(--page-margin) * 2);
+    margin-inline: auto;
+    padding-block: var(--spacing-24);
+    background: var(--color-background-primary);
+  }
+  .navbar :global(.navbar_logo) {
+    font-size: 1.75rem;
+  }
+  .navbar :global(.navbar_logo.is-mobile) {
+    display: none;
+  }
+  .navbar_links {
+    display: flex;
+    gap: var(--spacing-32);
+  }
+  /* Text displacement: label slides up, a bright clone rises in */
+  .navbar_link {
+    position: relative;
+    display: inline-block;
+    overflow: clip;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+  }
+  .navbar_link span,
+  .navbar_link::after {
+    display: block;
+    transition: transform var(--duration-ui) var(--ease-expo);
+  }
+  .navbar_link::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 100% auto auto 0;
+    color: var(--color-text-primary);
+  }
+  .navbar_link.is-active {
+    color: var(--color-text-primary);
+  }
+  @media (hover: hover) {
+    .navbar_link:hover span,
+    .navbar_link:hover::after {
+      transform: translateY(-100%);
+    }
+  }
+  .navbar_right {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-24);
+  }
+  .navbar_status {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+  .navbar_status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--color-status-success);
+  }
+
+  /* Menu button */
+  .menu-button {
+    display: none;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding: var(--spacing-12) var(--spacing-16);
+    border: 0.0625rem solid var(--color-border-default);
+    border-radius: var(--radius-full);
+    transition:
+      background-color var(--duration-ui) var(--ease-in-out),
+      border-color var(--duration-ui) var(--ease-in-out),
+      color var(--duration-ui) var(--ease-in-out);
+  }
+  .menu-button[aria-expanded='true'] {
+    background: var(--color-contrast-background);
+    border-color: var(--color-contrast-background);
+    color: var(--color-contrast-text);
+  }
+  /* Label: "Menu" slides out, "Close" slides in */
+  .menu-button_label {
+    display: grid;
+    height: 1.2em;
+    overflow: clip;
+    text-align: left;
+  }
+  .menu-button_label span {
+    grid-area: 1 / 1;
+    transition: transform 600ms var(--ease-expo);
+  }
+  .menu-button_label span:last-child {
+    transform: translateY(110%);
+  }
+  .menu-button[aria-expanded='true'] .menu-button_label span:first-child {
+    transform: translateY(-110%);
+  }
+  .menu-button[aria-expanded='true'] .menu-button_label span:last-child {
+    transform: none;
+  }
+  .menu-button_icon {
+    position: relative;
+    width: 1.125rem;
+    height: 0.75rem;
+  }
+  .menu-button_icon i {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 0.09375rem;
+    background: currentColor;
+    transition: transform 600ms var(--ease-expo);
+  }
+  .menu-button_icon i:first-child {
+    top: 0.1875rem;
+  }
+  .menu-button_icon i:last-child {
+    bottom: 0.1875rem;
+  }
+  .menu-button[aria-expanded='true'] .menu-button_icon i:first-child {
+    transform: translateY(0.14rem) rotate(45deg);
+  }
+  .menu-button[aria-expanded='true'] .menu-button_icon i:last-child {
+    transform: translateY(-0.14rem) rotate(-45deg);
+  }
+
+  /* Mobile menu: a curtain that wipes down, then links rise in one by one.
+     Closing is quicker: links fade first, curtain wipes back up. */
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: 7rem var(--spacing-32);
+    background: var(--color-background-secondary);
+    overflow-y: auto;
+    visibility: hidden;
+    clip-path: inset(0 0 100% 0);
+    transition:
+      clip-path 550ms var(--ease-in-out),
+      visibility 0s linear 550ms;
+  }
+  .mobile-menu.is-open {
+    visibility: visible;
+    clip-path: inset(0 0 0 0);
+    transition:
+      clip-path 800ms var(--ease-expo),
+      visibility 0s;
+  }
+  .mobile-menu_links li,
+  .mobile-menu_footer {
+    opacity: 0;
+    transform: translateY(1.75rem);
+    transition:
+      opacity 250ms var(--ease-in-out),
+      transform 250ms var(--ease-in-out);
+  }
+  .mobile-menu.is-open .mobile-menu_links li,
+  .mobile-menu.is-open .mobile-menu_footer {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 700ms var(--ease-out) calc(180ms + var(--i) * 70ms),
+      transform 900ms var(--ease-expo) calc(180ms + var(--i) * 70ms);
+  }
+  .mobile-menu_link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-16);
+    border-top: 0.0625rem solid var(--color-border-default);
+  }
+  .mobile-menu_title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 2.75rem;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .mobile-menu_footer {
+    display: grid;
+    gap: var(--spacing-24);
+    padding-top: var(--spacing-48);
+  }
+  .mobile-menu_social {
+    display: flex;
+    gap: var(--spacing-24);
+  }
+  :global(html.is-menu-open) {
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-menu,
+    .mobile-menu.is-open,
+    .mobile-menu_links li,
+    .mobile-menu_footer {
+      transition: none !important;
+    }
+  }
+
+  @media (max-width: 61.9375rem) {
+    .navbar_links,
+    .navbar_right {
+      display: none;
+    }
+    .menu-button {
+      display: inline-flex;
+    }
+    .navbar_inner {
+      padding-block: var(--spacing-16);
+    }
+    .navbar :global(.navbar_logo.is-desktop) {
+      display: none;
+    }
+    .navbar :global(.navbar_logo.is-mobile) {
+      display: inline-flex;
+    }
+  }
+  @media (min-width: 62rem) {
+    .mobile-menu {
+      display: none;
+    }
+  }
+</style>

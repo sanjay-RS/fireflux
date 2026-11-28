@@ -1,0 +1,33 @@
+---
+interface Props {
+  number: string;
+  title: string;
+}
+const { number, title } = Astro.props;
+---
+
+<p class="section-label text-style-label">
+  <span class="section-label_dot" aria-hidden="true"></span>
+  <span>{number}</span>
+  <span class="section-label_line" aria-hidden="true"></span>
+  <span>{title}</span>
+</p>
+
+<style>
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+  }
+  .section-label_dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--color-accent-primary);
+  }
+  .section-label_line {
+    width: 2rem;
+    height: 0.0625rem;
+    background: var(--color-text-primary);
+  }
+</style>

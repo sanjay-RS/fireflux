@@ -1,0 +1,191 @@
+---
+import SectionLabel from '../SectionLabel.astro';
+
+const steps = [
+  { name: 'Discover', text: 'Goals, audience, content and the technical plan.' },
+  { name: 'Design', text: 'A Figma system: type, colour, components, responsive rules.' },
+  { name: 'Build', text: 'Webflow or Astro build on a reusable class and component system.' },
+  { name: 'Animate', text: 'GSAP interactions layered on once the structure is solid.' },
+  { name: 'Optimize', text: 'Performance, accessibility and SEO checks.' },
+  { name: 'Launch', text: 'Redirects, QA, handover and training.' },
+];
+const total = String(steps.length).padStart(2, '0');
+---
+
+<!-- Desktop: the section pins for one viewport and the steps travel sideways (processTrack in motion.ts).
+     Tablet / mobile: plain vertical list. -->
+<section class="process background-color-secondary" data-process>
+  <div class="padding-global">
+    <div class="container-large process_inner">
+      <div class="process_head">
+        <div class="section-header_title">
+          <SectionLabel number="04" title="Process" />
+          <h2 class="heading-style-h1" data-lines>
+            <span class="line-mask"><span>Brief to launch,</span></span>
+            <span class="line-mask"><span>in six <span class="text-color-accent">moves.</span></span></span>
+          </h2>
+        </div>
+        <p class="process_counter text-style-label" aria-hidden="true">
+          <span class="process_count" data-process-count>01</span><span class="text-color-secondary"> / {total}</span>
+        </p>
+      </div>
+
+      <div class="process_viewport">
+        <div class="process_progress" aria-hidden="true">
+          <span class="process_bar" data-process-progress></span>
+          <span class="process_spark" data-process-spark></span>
+        </div>
+        <ol class="process_track" data-process-track>
+          {
+            steps.map((s, i) => (
+              <li class:list={['process_step', { 'is-active': i === 0 }]} data-process-step>
+                <span class="process_number text-style-label">0{i + 1}</span>
+                <div class="process_body">
+                  <h3 class="process_name heading-style-h2">{s.name}</h3>
+                  <p class="process_text text-size-regular">{s.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .process {
+    padding-block: var(--section-space);
+    overflow: clip;
+  }
+  .process_inner {
+    display: grid;
+    /* minmax(0, …): the wide track must overflow, not stretch the layout */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-48);
+  }
+  .process_head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--spacing-32);
+  }
+  .process_counter {
+    display: none;
+    font-size: 0.875rem;
+  }
+  .process_progress {
+    display: none;
+  }
+  .process_track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-48) var(--grid-gutter);
+  }
+  .process_step {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-24);
+    padding-top: var(--spacing-24);
+    border-top: 0.0625rem solid var(--color-border-default);
+  }
+  .process_number,
+  .process_text {
+    color: var(--color-text-secondary);
+  }
+  .process_body {
+    display: grid;
+    gap: var(--spacing-16);
+    max-width: 20rem;
+  }
+  @media (max-width: 47.9375rem) {
+    .process_track {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-32);
+    }
+  }
+
+  /* Desktop: one-viewport pinned scene */
+  @media (min-width: 62rem) {
+    .process {
+      padding-block: 0;
+    }
+    .process_inner {
+      grid-template-rows: auto 1fr;
+      min-height: 100svh;
+      padding-block: clamp(4.5rem, 12vh, 7.5rem) clamp(2.5rem, 7vh, 5rem);
+      gap: clamp(2rem, 6vh, 4rem);
+    }
+    .process_counter {
+      display: block;
+    }
+    .process_count {
+      display: inline-block;
+      min-width: 1.5em;
+      color: var(--color-accent-primary);
+    }
+    .process_viewport {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: clamp(1.5rem, 4vh, 3rem);
+      min-width: 0;
+    }
+    .process_progress {
+      position: relative;
+      display: block;
+      height: 0.0625rem;
+      background: var(--color-border-default);
+    }
+    .process_bar {
+      position: absolute;
+      inset: -0.03125rem 0;
+      background: var(--gradient-fire);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    .process_spark {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 0.625rem;
+      height: 0.625rem;
+      margin: -0.3125rem 0 0 -0.3125rem;
+      border-radius: var(--radius-full);
+      background: var(--gradient-fire);
+      box-shadow: 0 0 1.25rem 0.25rem rgb(255 90 31 / 0.45);
+    }
+    .process_track {
+      display: flex;
+      gap: var(--grid-gutter);
+      width: max-content;
+      will-change: transform;
+    }
+    .process_step {
+      width: clamp(22rem, 30vw, 28rem);
+      border-top: 0;
+      padding-top: 0;
+      opacity: 0.28;
+      transform: translateY(1rem);
+      transition:
+        opacity 700ms var(--ease-out),
+        transform 900ms var(--ease-expo);
+    }
+    .process_step.is-active {
+      opacity: 1;
+      transform: none;
+    }
+    .process_name {
+      transition: color 500ms var(--ease-in-out);
+    }
+    .process_step.is-active .process_name {
+      color: var(--color-accent-primary);
+    }
+    .process_step.is-active .process_number {
+      color: var(--color-text-primary);
+    }
+    .process_body {
+      padding-top: clamp(1.5rem, 5vh, 4rem);
+    }
+  }
+</style>

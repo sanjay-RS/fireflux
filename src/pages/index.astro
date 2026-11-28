@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
+import SelectedWork from '../components/home/SelectedWork.astro';
+import AboutPreview from '../components/home/AboutPreview.astro';
+import Capabilities from '../components/home/Capabilities.astro';
+import Process from '../components/home/Process.astro';
+import Marquee from '../components/Marquee.astro';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.filter((p) => p.data.featured).slice(0, 4);
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const homeServices = services.filter((s) => s.data.home);
+
+// Hero orbit: project covers first, then extra placeholders to reach 8
+const extra = ['/work/cover-06.webp', '/work/cover-08.webp'];
+const covers = [...projects.map((p) => p.data.cover), ...extra].slice(0, 8);
+---
+
+<Base>
+  <Hero covers={covers} />
+  <SelectedWork projects={featured} />
+  <Marquee items={['Design', 'Webflow', 'Creative Development', 'GSAP', 'CMS', 'Astro']} />
+  <AboutPreview />
+  <Capabilities services={homeServices} total={services.length} />
+  <Process />
+</Base>

@@ -1,0 +1,51 @@
+---
+// Shared inner-page hero: oversized title + short intro.
+interface Props {
+  title: string;
+  intro?: string;
+  count?: string;
+}
+const { title, intro, count } = Astro.props;
+---
+
+<section class="page-hero padding-global">
+  <div class="container-large page-hero_inner">
+    <h1 class="heading-style-display-xl" data-lines>
+      <span class="line-mask"><span>{title}</span></span>
+      {count && <sup class="page-hero_count text-style-label text-color-secondary">({count})</sup>}
+    </h1>
+    {intro && <p class="page-hero_intro text-size-large text-color-secondary" data-reveal>{intro}</p>}
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding-block: var(--spacing-96) var(--spacing-64);
+  }
+  .page-hero_inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: var(--spacing-32);
+  }
+  h1 {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-16);
+  }
+  .page-hero_count {
+    vertical-align: top;
+  }
+  .page-hero_intro {
+    max-width: 26.25rem;
+  }
+  @media (max-width: 47.9375rem) {
+    .page-hero {
+      padding-block: var(--spacing-48);
+    }
+    h1 {
+      font-size: min(3.75rem, 13.5vw); /* long titles ("Experiments") + the count must fit one line */
+    }
+  }
+</style>

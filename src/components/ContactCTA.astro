@@ -1,0 +1,61 @@
+---
+import Button from './Button.astro';
+import FluxLine from './FluxLine.astro';
+import { site } from '../data/site';
+---
+
+<section class="contact-cta">
+  <FluxLine class="contact-cta_flux" />
+  <div class="padding-global">
+    <div class="container-large contact-cta_inner">
+      <p class="text-style-label text-color-secondary">Start</p>
+      <h2 class="heading-style-display-xl" data-lines>
+        <span class="line-mask"><span>Have a project</span></span>
+        <span class="line-mask"><span>worth</span></span>
+        <span class="line-mask"><span class="text-color-accent">building?</span></span>
+      </h2>
+      <div class="contact-cta_actions" data-reveal>
+        <Button href="/contact">Start a conversation</Button>
+        <a class="link-underline text-size-large text-color-secondary" href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact-cta {
+    position: relative;
+    padding-block: var(--section-space);
+    border-top: 0.0625rem solid var(--color-border-default);
+    overflow: clip;
+  }
+  .contact-cta :global(.contact-cta_flux) {
+    position: absolute;
+    top: 1.5rem;
+    left: 0;
+  }
+  .contact-cta_inner {
+    display: grid;
+    gap: var(--spacing-64);
+  }
+  @media (max-width: 47.9375rem) {
+    .contact-cta {
+      padding-block: var(--spacing-96) var(--spacing-64);
+    }
+    .contact-cta :global(.contact-cta_flux) {
+      top: 1rem;
+    }
+    .contact-cta_inner {
+      gap: var(--spacing-32);
+    }
+    .contact-cta_actions {
+      gap: var(--spacing-24);
+    }
+  }
+  .contact-cta_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-32);
+  }
+</style>

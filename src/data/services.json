@@ -1,0 +1,14 @@
+[
+  { "id": "website-design", "title": "Website design", "description": "B2B websites designed for Webflow", "group": "Design & Build", "order": 1, "home": true },
+  { "id": "webflow-development", "title": "Webflow development", "description": "Clean, scalable Webflow builds", "group": "Design & Build", "order": 2, "home": true },
+  { "id": "website-migration", "title": "Website migration", "description": "Move your existing website to Webflow", "group": "Design & Build", "order": 3 },
+  { "id": "figma-to-webflow", "title": "Figma to Webflow", "description": "Pixel-accurate implementation from Figma", "group": "Design & Build", "order": 4, "home": true },
+  { "id": "astro-development", "title": "Astro development", "description": "Fast, modern sites built with Astro", "group": "Design & Build", "order": 5 },
+  { "id": "cms-development", "title": "CMS development", "description": "Content models your team can run", "group": "Content, Integration & Growth", "order": 6, "home": true },
+  { "id": "custom-integrations", "title": "Custom integrations", "description": "Connect your website with the tools you use", "group": "Content, Integration & Growth", "order": 7 },
+  { "id": "website-maintenance", "title": "Website maintenance", "description": "Ongoing updates, improvements, and support", "group": "Content, Integration & Growth", "order": 8 },
+  { "id": "gsap-animation", "title": "GSAP animation", "description": "Motion that stays fast and editable", "group": "Content, Integration & Growth", "order": 9, "home": true },
+  { "id": "seo-performance", "title": "SEO & performance", "description": "Technical SEO, speed, and optimization", "group": "Content, Integration & Growth", "order": 10, "home": true },
+  { "id": "landing-pages", "title": "Landing pages", "description": "Campaign pages and conversion-focused builds", "group": "Content, Integration & Growth", "order": 11 },
+  { "id": "localization", "title": "Localization", "description": "Multilingual sites and hreflang", "group": "Content, Integration & Growth", "order": 12 }
+]

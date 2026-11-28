@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { site } from '../data/site';
+
+const details = [
+  { label: 'Email', value: site.email, href: `mailto:${site.email}` },
+  ...site.social.map((l) => ({ label: l.label, value: l.href.replace(/^https:\/\/(www\.)?linkedin\.com/, '').replace(/\/$/, ''), href: l.href, external: true })),
+  { label: 'Location', value: site.location },
+  { label: 'Availability', value: site.availability },
+];
+---
+
+<Base
+  title="Contact — Start a Project | FIREFLUX"
+  description="Start a project with FIREFLUX. Share what you are building, your timeline and budget, and get a reply by email within two working days."
+  cta={false}
+>
+  <section class="contact padding-global">
+    <div class="container-large contact_grid">
+      <div class="contact_intro">
+        <p class="text-style-label text-color-secondary">Contact</p>
+        <h1 class="heading-style-h1" data-lines>
+          <span class="line-mask"><span>Let's build</span></span>
+          <span class="line-mask"><span>something</span></span>
+          <span class="line-mask"><span class="text-color-accent">memorable.</span></span>
+        </h1>
+        <dl class="contact_details" data-reveal>
+          {
+            details.map((d) => (
+              <div class="contact_row">
+                <dt class="text-style-label text-color-secondary">{d.label}</dt>
+                <dd class="text-size-large">{'href' in d ? <a class="link-underline" href={d.href} target={'external' in d ? '_blank' : undefined} rel={'external' in d ? 'noopener' : undefined}>{d.value}</a> : d.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="contact_form" data-reveal>
+        <ContactForm />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact {
+    padding-block: var(--spacing-96) var(--section-space);
+  }
+  .contact_grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--grid-gutter);
+    align-items: start;
+  }
+  .contact_intro {
+    display: grid;
+    gap: var(--spacing-64);
+  }
+  .contact_details {
+    margin: 0;
+    max-width: 35rem;
+  }
+  .contact_row {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--spacing-24);
+    padding-block: var(--spacing-16);
+    border-top: 0.0625rem solid var(--color-border-default);
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 61.9375rem) {
+    .contact_grid {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-64);
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    .contact {
+      padding-top: var(--spacing-48);
+    }
+    .contact_intro {
+      gap: var(--spacing-32);
+    }
+    .contact_grid {
+      gap: var(--spacing-48);
+    }
+    .contact_row {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+    }
+  }
+</style>

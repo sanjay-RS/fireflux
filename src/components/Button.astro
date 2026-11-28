@@ -1,0 +1,97 @@
+---
+import ArrowIcon from './ArrowIcon.astro';
+
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary';
+  type?: 'button' | 'submit';
+  class?: string;
+}
+const { href, variant = 'primary', type = 'button', class: cls } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag class:list={['button', `is-${variant}`, cls]} href={href} type={href ? undefined : type} data-magnetic>
+  <span class="button_label"><slot /></span>
+  <span class="button_chip" aria-hidden="true"><ArrowIcon size={18} /></span>
+</Tag>
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    padding: var(--spacing-8) var(--spacing-8) var(--spacing-8) var(--spacing-24);
+    border-radius: var(--radius-full);
+    border: 0.0625rem solid transparent;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-micro) var(--ease-in-out),
+      color var(--duration-micro) var(--ease-in-out),
+      border-color var(--duration-micro) var(--ease-in-out);
+  }
+  .button_chip {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-full);
+    transition:
+      background-color var(--duration-micro) var(--ease-in-out),
+      color var(--duration-micro) var(--ease-in-out);
+  }
+
+  /* Primary: contrast pill, fire chip */
+  .is-primary {
+    background: var(--color-contrast-background);
+    color: var(--color-contrast-text);
+  }
+  .is-primary .button_chip {
+    background: var(--color-accent-primary);
+    color: var(--color-text-on-accent);
+  }
+  /* Secondary: outline, contrast chip */
+  .is-secondary {
+    border-color: var(--color-text-primary);
+    color: var(--color-text-primary);
+  }
+  .is-secondary .button_chip {
+    background: var(--color-contrast-background);
+    color: var(--color-contrast-text);
+  }
+
+  @media (hover: hover) {
+    .is-primary:hover {
+      background: var(--color-accent-primary);
+      color: var(--color-text-on-accent);
+    }
+    .is-primary:hover .button_chip {
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+    }
+    .is-secondary:hover {
+      background: var(--color-contrast-background);
+      border-color: var(--color-contrast-background);
+      color: var(--color-contrast-text);
+    }
+    .is-secondary:hover .button_chip {
+      background: var(--color-accent-primary);
+      color: var(--color-text-on-accent);
+    }
+  }
+  .is-primary:active {
+    background: var(--color-accent-active);
+  }
+  .is-secondary:active .button_chip {
+    background: var(--color-accent-active);
+  }
+  .button:disabled,
+  .button[aria-disabled='true'] {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+</style>

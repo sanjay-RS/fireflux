@@ -1,0 +1,174 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import SectionLabel from '../SectionLabel.astro';
+import TextLink from '../TextLink.astro';
+import ProjectCard from '../ProjectCard.astro';
+import ProjectMeta from '../ProjectMeta.astro';
+import ArrowButton from '../ArrowButton.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[]; // first 4 are used
+}
+const { projects } = Astro.props;
+const [p1, p2, p3, p4] = projects;
+const num = (i: number) => String(i).padStart(2, '0');
+const cat = (p: CollectionEntry<'projects'>) => p.data.services.join(' · ');
+const url = (p: CollectionEntry<'projects'>) => `/work/${p.id}`;
+---
+
+<section class="section padding-global">
+  <div class="container-large">
+    <div class="section-header">
+      <div class="section-header_title">
+        <SectionLabel number="01" title="Selected work" />
+        <h2 class="heading-style-display-l" data-lines>
+          <span class="line-mask"><span>Selected <span class="text-color-accent">work</span></span></span>
+        </h2>
+      </div>
+      <div class="work_aside" data-reveal>
+        <p class="text-size-regular text-color-secondary">Builds where design, motion and CMS had to work as one system.</p>
+        <TextLink href="/work">All projects</TextLink>
+      </div>
+    </div>
+
+    <div class="work_list">
+      {
+        p1 && (
+          <article class="work_full">
+            <ProjectCard href={url(p1)} number={num(1)} title={p1.data.title} category={cat(p1)} cover={p1.data.cover} coverAlt={p1.data.coverAlt} />
+            <div class="work_details" data-reveal>
+              <p class="work_summary text-size-regular text-color-secondary">{p1.data.summary}</p>
+              <dl class="work_meta">
+                <ProjectMeta label="Client" value={p1.data.client} />
+                <ProjectMeta label="Year" value={String(p1.data.year)} />
+                <ProjectMeta label="Services" value={p1.data.services.join(', ')} />
+                <ProjectMeta label="Technology" value={p1.data.technology.join(', ')} />
+              </dl>
+            </div>
+          </article>
+        )
+      }
+
+      {
+        p2 && p3 && (
+          <div class="work_pair">
+            <ProjectCard class="work_pair-small" href={url(p2)} number={num(2)} title={p2.data.title} category={cat(p2)} cover={p2.data.cover} coverAlt={p2.data.coverAlt} />
+            <ProjectCard href={url(p3)} number={num(3)} title={p3.data.title} category={cat(p3)} cover={p3.data.cover} coverAlt={p3.data.coverAlt} />
+          </div>
+        )
+      }
+
+      {
+        p4 && (
+          <article class="work_split">
+            <div class="work_split-copy" data-reveal>
+              <p class="text-style-label text-color-secondary">{num(4)}</p>
+              <h3 class="heading-style-display-l">{p4.data.title}</h3>
+              <p class="work_summary text-size-regular text-color-secondary">{p4.data.summary}</p>
+              <dl class="work_meta">
+                <ProjectMeta label="Client" value={p4.data.client} />
+                <ProjectMeta label="Technology" value={p4.data.technology.join(', ')} />
+              </dl>
+              <ArrowButton href={url(p4)} label={`View ${p4.data.title}`} />
+            </div>
+            <a class="work_split-image" href={url(p4)} tabindex="-1" aria-hidden="true" data-image-reveal data-skew data-cursor="View">
+              <img src={p4.data.cover} alt="" loading="lazy" decoding="async" width="1600" height="900" />
+            </a>
+          </article>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .work_aside {
+    display: grid;
+    justify-items: end;
+    gap: var(--spacing-24);
+    max-width: 20rem;
+    text-align: right;
+  }
+  .work_list {
+    display: grid;
+    gap: var(--spacing-128);
+  }
+  .work_full {
+    display: grid;
+    gap: var(--spacing-32);
+  }
+  .work_details {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-48);
+  }
+  .work_summary {
+    max-width: 32.5rem;
+  }
+  .work_meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-32) var(--spacing-64);
+    margin: 0;
+  }
+  /* 5 / 7 column offset pair */
+  .work_pair,
+  .work_split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--grid-gutter);
+  }
+  .work_pair :global(.work_pair-small) {
+    margin-top: var(--spacing-160);
+    align-self: start;
+  }
+  .work_split {
+    align-items: end;
+  }
+  .work_split-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--spacing-32);
+  }
+  .work_split-image {
+    aspect-ratio: 16 / 9;
+    overflow: clip;
+    border-radius: var(--radius-sm);
+  }
+  .work_split-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 61.9375rem) {
+    .work_list {
+      gap: var(--spacing-96);
+    }
+    .work_details {
+      flex-direction: column;
+    }
+    .work_pair :global(.work_pair-small) {
+      margin-top: var(--spacing-64);
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    .work_aside {
+      justify-items: start;
+      text-align: left;
+    }
+    .work_list {
+      gap: var(--spacing-64);
+    }
+    .work_pair,
+    .work_split {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-64);
+    }
+    .work_pair :global(.work_pair-small) {
+      margin-top: 0;
+    }
+    .work_split-image {
+      order: -1;
+    }
+  }
+</style>

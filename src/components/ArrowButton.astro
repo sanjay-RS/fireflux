@@ -1,0 +1,41 @@
+---
+import ArrowIcon from './ArrowIcon.astro';
+
+interface Props {
+  href: string;
+  label: string;
+}
+const { href, label } = Astro.props;
+---
+
+<a class="arrow-button" href={href} aria-label={label} data-magnetic>
+  <ArrowIcon size={22} />
+</a>
+
+<style>
+  .arrow-button {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: var(--radius-full);
+    border: 0.0625rem solid var(--color-text-primary);
+    transition:
+      background-color var(--duration-micro) var(--ease-in-out),
+      border-color var(--duration-micro) var(--ease-in-out),
+      color var(--duration-micro) var(--ease-in-out);
+  }
+  .arrow-button :global(svg) {
+    transition: transform var(--duration-micro) var(--ease-in-out);
+  }
+  @media (hover: hover) {
+    .arrow-button:hover {
+      background: var(--color-accent-primary);
+      border-color: var(--color-accent-primary);
+      color: var(--color-text-on-accent);
+    }
+    .arrow-button:hover :global(svg) {
+      transform: rotate(-45deg);
+    }
+  }
+</style>

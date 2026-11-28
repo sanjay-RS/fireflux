@@ -1,0 +1,89 @@
+---
+// Underline form field. The focus line draws left to right in fire.
+interface Props {
+  label: string;
+  name: string;
+  type?: 'text' | 'email' | 'tel' | 'url';
+  placeholder?: string;
+  required?: boolean;
+  autocomplete?: string;
+  textarea?: boolean;
+}
+const { label, name, type = 'text', placeholder, required = false, autocomplete, textarea = false } = Astro.props;
+const id = `field-${name}`;
+---
+
+<div class="form-field">
+  <label class="text-style-label" for={id}>{label}{required && <span aria-hidden="true"> *</span>}</label>
+  {
+    textarea ? (
+      <textarea class="form-field_input text-size-large" id={id} name={name} placeholder={placeholder} required={required} rows="3" />
+    ) : (
+      <input
+        class="form-field_input text-size-large"
+        id={id}
+        name={name}
+        type={type}
+        placeholder={placeholder}
+        required={required}
+        autocomplete={autocomplete}
+      />
+    )
+  }
+  <span class="form-field_line" aria-hidden="true"></span>
+</div>
+
+<style>
+  .form-field {
+    position: relative;
+    display: grid;
+    gap: var(--spacing-12);
+  }
+  label {
+    color: var(--color-text-secondary);
+    transition: color var(--duration-micro) var(--ease-in-out);
+  }
+  .form-field_input {
+    width: 100%;
+    padding: 0 0 var(--spacing-12);
+    border: 0;
+    border-bottom: 0.0625rem solid var(--color-border-default);
+    border-radius: 0;
+    background: none;
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    outline: none;
+    resize: vertical;
+    transition: border-color var(--duration-micro) var(--ease-in-out);
+  }
+  .form-field_input::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 1;
+  }
+  .form-field_input:not(:placeholder-shown) {
+    border-bottom-color: var(--color-text-primary);
+  }
+  /* Focus line */
+  .form-field_line {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 0.125rem;
+    background: var(--color-accent-primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-ui) var(--ease-expo);
+  }
+  .form-field:focus-within .form-field_line {
+    transform: scaleX(1);
+  }
+  .form-field:focus-within label {
+    color: var(--color-text-primary);
+  }
+  /* Error: only after the user has tried to submit (form gets .was-validated) */
+  :global(.was-validated) .form-field_input:invalid {
+    border-bottom-color: var(--color-status-error);
+  }
+  :global(.was-validated) .form-field:has(:invalid) label {
+    color: var(--color-status-error);
+  }
+</style>

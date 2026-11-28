@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import FluxLine from '../components/FluxLine.astro';
+---
+
+<Base title="Page not found | FIREFLUX" description="This page does not exist." noindex cta={false}>
+  <section class="not-found padding-global">
+    <FluxLine class="not-found_flux" />
+    <p class="not-found_number" aria-hidden="true">4<span></span>4</p>
+    <h1 class="heading-style-h1">This page went <span class="text-color-accent">off-script.</span></h1>
+    <Button href="/">Back home</Button>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--spacing-48);
+    min-height: 80vh;
+    padding-block: var(--spacing-96);
+    text-align: center;
+    overflow: clip;
+  }
+  .not-found :global(.not-found_flux) {
+    position: absolute;
+    top: 28%;
+    left: 0;
+  }
+  .not-found_number {
+    display: flex;
+    align-items: center;
+    gap: 0.05em;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(9rem, 30vw, 27.5rem);
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+  }
+  .not-found_number span {
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: var(--radius-full);
+    background: var(--gradient-fire);
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+import ArrowIcon from './ArrowIcon.astro';
+
+interface Props {
+  href: string;
+  class?: string;
+}
+const { href, class: cls } = Astro.props;
+---
+
+<a class:list={['text-link', cls]} href={href}>
+  <span class="text-link_label"><slot /></span>
+  <ArrowIcon size={16} />
+</a>
+
+<style>
+  .text-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding-bottom: var(--spacing-4);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    transition: color var(--duration-micro) var(--ease-in-out);
+  }
+  /* Underline wipes out to the right, redraws from the left */
+  .text-link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 0.0625rem;
+    background: currentColor;
+    transform-origin: left;
+  }
+  @media (hover: hover) {
+    .text-link:hover {
+      color: var(--color-accent-primary);
+    }
+    .text-link:hover::after {
+      animation: text-link-underline 600ms var(--ease-in-out);
+    }
+  }
+  @keyframes text-link-underline {
+    0% {
+      transform: scaleX(1);
+      transform-origin: right;
+    }
+    45% {
+      transform: scaleX(0);
+      transform-origin: right;
+    }
+    46% {
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    100% {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+</style>

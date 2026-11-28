@@ -1,0 +1,64 @@
+---
+// Velocity marquee: speed and direction follow the scroll (see marquee() in motion.ts).
+// Without JS or with reduced motion it is a static, centred band.
+interface Props {
+  items: string[];
+}
+const { items } = Astro.props;
+---
+
+<div class="marquee" aria-hidden="true" data-marquee>
+  <div class="marquee_track" data-marquee-track>
+    {
+      [0, 1].map(() => (
+        <ul class="marquee_group">
+          {items.map((item, i) => (
+            <li class:list={['marquee_item', { 'is-outline': i % 2 === 1 }]}>
+              {item}
+              <span class="marquee_spark" />
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquee {
+    padding-block: var(--spacing-48);
+    border-block: 0.0625rem solid var(--color-border-default);
+    overflow: clip;
+  }
+  .marquee_track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .marquee_group {
+    display: flex;
+    flex: 0 0 auto;
+  }
+  .marquee_item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-48);
+    padding-right: var(--spacing-48);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2.875rem, 8.89vw, 8rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+  .marquee_item.is-outline {
+    color: transparent;
+    -webkit-text-stroke: 0.0625rem var(--color-text-secondary);
+  }
+  .marquee_spark {
+    width: 0.16em;
+    height: 0.16em;
+    border-radius: var(--radius-full);
+    background: var(--gradient-fire);
+  }
+</style>

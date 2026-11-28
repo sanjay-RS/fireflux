@@ -1,0 +1,95 @@
+---
+import SectionLabel from '../SectionLabel.astro';
+import TextLink from '../TextLink.astro';
+
+const columns = [
+  { title: 'Who we are', text: 'Sanjay RS, creative Webflow developer and creative technologist. The person behind the brand.' },
+  { title: 'What we do', text: 'Design, Webflow development, custom JavaScript, GSAP motion, CMS, SEO and performance.' },
+  { title: 'How we work', text: 'System first. Reusable classes and components, motion with a reason, AI-assisted where it speeds things up.' },
+];
+---
+
+<section class="section padding-global background-color-secondary">
+  <div class="container-large about">
+    <SectionLabel number="02" title="About" />
+    <div class="about_content">
+      <div class="about_copy">
+        <h2 class="heading-style-h1" data-reveal>
+          FIREFLUX is a creative technology practice. We turn Figma files into Webflow sites that feel{' '}
+          <span class="text-color-accent">alive.</span>
+        </h2>
+        <ul class="about_columns">
+          {
+            columns.map((c) => (
+              <li class="about_column" data-reveal>
+                <h3 class="text-style-label">{c.title}</h3>
+                <p class="text-size-regular text-color-secondary">{c.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <TextLink href="/about">About FIREFLUX</TextLink>
+      </div>
+      <div class="about_image" data-image-reveal>
+        <img src="/work/portrait.webp" alt="" loading="lazy" decoding="async" width="1000" height="1250" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    gap: var(--spacing-96);
+  }
+  .about_content {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--grid-gutter);
+  }
+  .about_copy {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: var(--spacing-96);
+  }
+  .about_columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-gutter);
+    width: 100%;
+  }
+  .about_column {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-16);
+    padding-top: var(--spacing-16);
+    border-top: 0.0625rem solid var(--color-text-primary);
+  }
+  .about_image {
+    aspect-ratio: 4 / 5;
+    overflow: clip;
+    border-radius: var(--radius-sm);
+  }
+  .about_image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 61.9375rem) {
+    .about,
+    .about_copy {
+      gap: var(--spacing-48);
+    }
+    .about_content {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-48);
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    .about_columns {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-24);
+    }
+  }
+</style>

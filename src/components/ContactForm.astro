@@ -1,0 +1,244 @@
+---
+// Contact form. Submissions go to Web3Forms (free), which emails them to the address
+// that owns the access key. Setup: see README → "Contact form".
+import FormField from './FormField.astro';
+import Button from './Button.astro';
+
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+
+const projectTypes = ['Website design', 'Webflow development', 'Migration', 'Figma to Webflow', 'Astro', 'GSAP animation', 'Maintenance'];
+const budgets = ['Under $2k', '$2k – $5k', '$5k – $10k', '$10k +'];
+---
+
+<form class="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate data-contact-form>
+  <input type="hidden" name="access_key" value={accessKey} />
+  <input type="hidden" name="subject" value="New project enquiry — FIREFLUX" />
+  <input type="hidden" name="from_name" value="FIREFLUX website" />
+  <!-- Honeypot: bots fill this, people never see it -->
+  <input class="contact-form_honeypot" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" />
+
+  <FormField label="Name" name="name" placeholder="Your name" autocomplete="name" required />
+  <FormField label="Email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required />
+
+  <fieldset class="contact-form_group">
+    <legend class="text-style-label">Project type</legend>
+    <div class="contact-form_options">
+      {
+        projectTypes.map((t) => (
+          <label class="choice">
+            <input type="checkbox" name="project_type" value={t} />
+            <span class="text-style-label">{t}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <fieldset class="contact-form_group">
+    <legend class="text-style-label">Budget</legend>
+    <div class="contact-form_options">
+      {
+        budgets.map((b) => (
+          <label class="choice">
+            <input type="radio" name="budget" value={b} />
+            <span class="text-style-label">{b}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <FormField label="Message" name="message" placeholder="Tell us about the project, timeline and links." textarea required />
+
+  <div class="contact-form_footer">
+    <Button type="submit">Send message</Button>
+    <p class="contact-form_status text-size-small" role="status" aria-live="polite" data-form-status></p>
+  </div>
+</form>
+
+<div class="contact-success" hidden data-form-success>
+  <p class="text-style-label text-color-secondary">Sent</p>
+  <p class="heading-style-h2">Got it. We'll reply <span class="text-color-accent">soon.</span></p>
+  <button class="contact-success_again text-size-small" type="button" data-form-again>Send another message</button>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const status = document.querySelector<HTMLElement>('[data-form-status]');
+  const success = document.querySelector<HTMLElement>('[data-form-success]');
+  const again = document.querySelector<HTMLButtonElement>('[data-form-again]');
+
+  if (form && status && success) {
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const say = (text: string, error = false) => {
+      status.textContent = text;
+      status.classList.toggle('is-error', error);
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      form.classList.add('was-validated');
+      if (!form.checkValidity()) {
+        say('Please fill in name, a valid email and a message.', true);
+        form.querySelector<HTMLElement>(':invalid')?.focus();
+        return;
+      }
+
+      const data = new FormData(form);
+      if (!data.get('access_key')) {
+        say('Form is not connected yet. Add PUBLIC_WEB3FORMS_KEY to .env (see README).', true);
+        return;
+      }
+      // Several project types → one comma-separated line in the email
+      const types = data.getAll('project_type').join(', ');
+      data.delete('project_type');
+      if (types) data.set('project_type', types);
+
+      submit?.setAttribute('aria-disabled', 'true');
+      say('Sending…');
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: data,
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.ok && result.success !== false) {
+          form.reset();
+          form.classList.remove('was-validated');
+          form.hidden = true;
+          success.hidden = false;
+          say('');
+        } else {
+          say(result.message || 'Something went wrong. Please try again or email us directly.', true);
+        }
+      } catch {
+        say('Network error. Please try again or email us directly.', true);
+      } finally {
+        submit?.removeAttribute('aria-disabled');
+      }
+    });
+
+    again?.addEventListener('click', () => {
+      success.hidden = true;
+      form.hidden = false;
+      form.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+    });
+  }
+</script>
+
+<style>
+  .contact-form,
+  .contact-success {
+    padding: var(--spacing-48);
+    border: 0.0625rem solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    background: var(--color-background-secondary);
+  }
+  .contact-form {
+    display: grid;
+    gap: var(--spacing-48);
+  }
+  .contact-form[hidden],
+  .contact-success[hidden] {
+    display: none;
+  }
+  .contact-form_honeypot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .contact-form_group {
+    display: grid;
+    gap: var(--spacing-16);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend {
+    padding: 0;
+    color: var(--color-text-secondary);
+  }
+  .contact-form_options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-16);
+  }
+
+  /* Choice pill: a real checkbox / radio, styled as a tag */
+  .choice {
+    position: relative;
+    cursor: pointer;
+  }
+  .choice input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .choice span {
+    display: block;
+    padding: var(--spacing-8) var(--spacing-16);
+    border: 0.0625rem solid var(--color-border-default);
+    border-radius: var(--radius-full);
+    transition:
+      background-color var(--duration-micro) var(--ease-in-out),
+      border-color var(--duration-micro) var(--ease-in-out),
+      color var(--duration-micro) var(--ease-in-out);
+  }
+  .choice:hover span {
+    border-color: var(--color-text-secondary);
+  }
+  .choice input:checked + span {
+    background: var(--color-contrast-background);
+    border-color: var(--color-contrast-background);
+    color: var(--color-contrast-text);
+  }
+  .choice input:focus-visible + span {
+    outline: 0.125rem solid var(--color-accent-primary);
+    outline-offset: 0.1875rem;
+  }
+
+  .contact-form_footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-24);
+  }
+  .contact-form_status {
+    color: var(--color-text-secondary);
+  }
+  .contact-form_status:global(.is-error) {
+    color: var(--color-status-error);
+  }
+
+  .contact-success {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--spacing-24);
+    min-height: 24rem;
+  }
+  .contact-success_again {
+    color: var(--color-text-secondary);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .contact-success_again:hover {
+    color: var(--color-text-primary);
+  }
+
+  @media (max-width: 47.9375rem) {
+    .contact-form,
+    .contact-success {
+      padding: var(--spacing-24);
+    }
+    .contact-form {
+      gap: var(--spacing-32);
+    }
+  }
+</style>

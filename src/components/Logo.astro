@@ -1,0 +1,43 @@
+---
+// FIREFLUX wordmark. FIRE heavy, FLUX light, one spark.
+// `type="compact"` renders FF. Size follows the parent's font-size.
+interface Props {
+  type?: 'primary' | 'compact';
+  href?: string;
+  class?: string;
+}
+const { type = 'primary', href, class: cls } = Astro.props;
+const [a, b] = type === 'primary' ? ['FIRE', 'FLUX'] : ['F', 'F'];
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag class:list={['logo', cls]} href={href} aria-label="FIREFLUX">
+  <span class="logo_fire" aria-hidden="true">{a}</span><span class="logo_flux" aria-hidden="true">{b}</span><span
+    class="logo_spark"
+    aria-hidden="true"></span>
+</Tag>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: baseline;
+    font-family: var(--font-display);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+  }
+  .logo_fire {
+    font-weight: 600;
+  }
+  .logo_flux {
+    font-weight: 300;
+  }
+  .logo_spark {
+    width: 0.18em;
+    height: 0.18em;
+    margin-left: 0.07em;
+    border-radius: var(--radius-full);
+    background: var(--gradient-fire);
+  }
+</style>

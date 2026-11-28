@@ -1,0 +1,177 @@
+---
+import Logo from './Logo.astro';
+import FluxLine from './FluxLine.astro';
+import { site, nav } from '../data/site';
+
+const columns = [
+  { title: 'Sitemap', links: nav },
+  {
+    title: 'Social',
+    links: site.social.map((l) => ({ ...l, external: true })),
+  },
+  {
+    title: 'Contact',
+    links: [{ label: site.email, href: `mailto:${site.email}` }, { label: site.location }, { label: site.availability }],
+  },
+];
+const year = new Date().getFullYear();
+---
+
+<footer class="footer background-color-secondary">
+  <FluxLine class="footer_flux" />
+  <div class="padding-global">
+    <div class="container-large footer_inner">
+      <div class="footer_top">
+        <div class="footer_brand">
+          <Logo class="footer_logo" />
+          <div class="footer_tagline">
+            <p class="text-style-label text-color-secondary">{site.tagline}</p>
+            <p class="heading-style-h3">{site.statement}</p>
+          </div>
+        </div>
+        <div class="footer_columns">
+          {
+            columns.map((c) => (
+              <div class="footer_column">
+                <p class="text-style-label text-color-secondary">{c.title}</p>
+                <ul>
+                  {c.links.map((l) => (
+                    <li>
+                      {'href' in l && l.href ? (
+                        <a
+                          class:list={{ 'link-underline': l.href.startsWith('mailto:') }}
+                          href={l.href}
+                          target={'external' in l ? '_blank' : undefined}
+                          rel={'external' in l ? 'noopener' : undefined}
+                        >
+                          {l.label}
+                        </a>
+                      ) : (
+                        <span>{l.label}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <div class="footer_bottom text-style-meta text-color-secondary">
+        <p class="footer_mark">
+          <span class="footer_monogram" aria-hidden="true">FF</span>© {year} {site.name}
+        </p>
+        <p>Designed in Figma. Built with Astro.</p>
+        <a class="footer_top-link" href="#top">Back to top</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    padding-block: var(--spacing-128) var(--spacing-48);
+    overflow: clip;
+  }
+  .footer :global(.footer_flux) {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .footer_inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-128);
+  }
+  .footer_top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--spacing-64);
+  }
+  .footer_brand {
+    display: grid;
+    gap: var(--spacing-32);
+  }
+  .footer :global(.footer_logo) {
+    font-size: clamp(3.5rem, 8.9vw, 8rem);
+  }
+  .footer_tagline {
+    display: grid;
+    gap: var(--spacing-12);
+    max-width: 32.5rem;
+  }
+  .footer_columns {
+    display: flex;
+    gap: var(--spacing-64);
+  }
+  .footer_column {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-24);
+  }
+  .footer_column ul {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+  .footer_column li {
+    overflow-wrap: break-word;
+  }
+  .footer_column a:not(.link-underline) {
+    transition: color var(--duration-micro) var(--ease-in-out);
+  }
+  .footer_column a:not(.link-underline):hover {
+    color: var(--color-accent-primary);
+  }
+  .footer_bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-24);
+    padding-top: var(--spacing-24);
+    border-top: 0.0625rem solid var(--color-border-default);
+  }
+  .footer_mark {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+  }
+  .footer_monogram {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5625rem;
+    background: var(--color-contrast-background);
+    color: var(--color-contrast-text);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    letter-spacing: -0.03em;
+  }
+  .footer_top-link {
+    color: var(--color-text-primary);
+  }
+  @media (max-width: 61.9375rem) {
+    .footer_top {
+      flex-direction: column;
+    }
+    .footer_columns {
+      gap: var(--spacing-48);
+      flex-wrap: wrap;
+    }
+    .footer_inner {
+      gap: var(--spacing-64);
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    .footer {
+      padding-top: var(--spacing-96);
+    }
+    .footer_bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

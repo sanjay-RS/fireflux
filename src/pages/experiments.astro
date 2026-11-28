@@ -1,0 +1,468 @@
+---
+// The FLUX side. Every card runs a small live study (CSS, SVG or canvas), no extra libraries.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import ServiceRow from '../components/ServiceRow.astro';
+
+const experiments = [
+  { id: 'field', title: 'Pointer field', tags: ['Canvas', 'Interaction'], text: 'A grid of points that leans toward the pointer and settles back. Move across it.', size: 'is-wide' },
+  { id: 'flux', title: 'Flux line', tags: ['SVG', 'Stroke'], text: 'The brand line as a looping stroke draw, with a slower trail behind it.' },
+  { id: 'type', title: 'Wave type', tags: ['Type', 'CSS'], text: 'One word, a staggered wave. The letters never fully rest.' },
+  { id: 'orbit', title: 'Orbit', tags: ['CSS', 'Transform'], text: 'Three bodies on tilted rings. The idea behind the Home hero.' },
+  { id: 'ring', title: 'Heat ring', tags: ['Gradient', 'Blur'], text: 'A conic gradient, blurred and turned slowly. A shader look without a shader.' },
+  { id: 'bars', title: 'Signal', tags: ['CSS', 'Rhythm'], text: 'Bars on offset timings. A loading state with some life in it.', size: 'is-full' },
+];
+
+const notes = [
+  { title: 'Motion needs a job', text: 'Each study starts from a use: a loader, a hover, a hero. Decoration alone does not make the cut.' },
+  { title: 'Cheap first', text: 'CSS and SVG before canvas, canvas before WebGL. The lightest tool that gets the feeling wins.' },
+  { title: 'Respect the setting', text: 'Everything here stops when the system asks for reduced motion.' },
+  { title: 'Ship or shelve', text: 'A study either lands in client work within a few months or gets archived.' },
+];
+
+const next = ['WebGL shader backgrounds', 'Scroll-driven page transitions', 'Variable font interactions', 'Procedural landscapes'];
+const num = (i: number) => String(i + 1).padStart(2, '0');
+const bars = Array.from({ length: 28 }, (_, i) => i);
+---
+
+<Base
+  title="Experiments — Motion, WebGL & Type Studies | FIREFLUX"
+  description="The FLUX side of FIREFLUX: live motion studies in CSS, SVG and canvas, plus notes on how each experiment makes it into client work."
+>
+  <PageHero
+    title="Experiments"
+    count={num(experiments.length - 1)}
+    intro="The FLUX side. Small live studies in motion, type and interaction. Each one runs on this page."
+  />
+
+  <section class="padding-global lab">
+    <div class="container-large">
+      <ul class="lab_grid">
+        {
+          experiments.map((e, i) => (
+            <li class:list={['lab_card', e.size]} data-reveal>
+              <div class:list={['lab_stage', `is-${e.id}`]} aria-hidden="true">
+                {e.id === 'field' && <canvas data-field />}
+                {e.id === 'flux' && (
+                  <svg viewBox="0 0 400 200" fill="none" preserveAspectRatio="none">
+                    <path class="lab_flux-trail" pathLength="1" d="M0 120 C40 120 60 50 110 70 S180 160 230 110 S300 20 340 70 S380 110 400 80" />
+                    <path class="lab_flux-line" pathLength="1" d="M0 105 C40 105 60 35 110 55 S180 145 230 95 S300 5 340 55 S380 95 400 65" />
+                  </svg>
+                )}
+                {e.id === 'type' && (
+                  <p class="lab_type">
+                    {'flux'.split('').map((c, n) => (
+                      <span style={`--n:${n}`}>{c}</span>
+                    ))}
+                  </p>
+                )}
+                {e.id === 'orbit' && (
+                  <div class="lab_orbit">
+                    <i style="--s:1;--d:9s" />
+                    <i style="--s:0.68;--d:6s" />
+                    <i style="--s:0.38;--d:4s" />
+                    <b />
+                  </div>
+                )}
+                {e.id === 'ring' && <div class="lab_ring" />}
+                {e.id === 'bars' && (
+                  <div class="lab_bars">
+                    {bars.map((n) => (
+                      <i style={`--n:${n}`} />
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div class="lab_info">
+                <div class="lab_heading">
+                  <span class="text-style-label text-color-secondary">{num(i)}</span>
+                  <h2 class="heading-style-h3">{e.title}</h2>
+                </div>
+                <p class="text-size-regular text-color-secondary">{e.text}</p>
+                <ul class="lab_tags text-style-label">
+                  {e.tags.map((t) => <li>{t}</li>)}
+                </ul>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section padding-global background-color-secondary">
+    <div class="container-large lab-block">
+      <div class="section-header">
+        <div class="section-header_title">
+          <SectionLabel number="02" title="Lab notes" />
+          <h2 class="heading-style-h1" data-reveal>Rules for playing around.</h2>
+        </div>
+        <p class="lab_aside text-size-regular text-color-secondary" data-reveal>
+          Experiments are where new motion gets tested before it reaches a client site.
+        </p>
+      </div>
+      <ul class="hover-list" data-hover-list>
+        {notes.map((n, i) => <ServiceRow number={num(i)} title={n.title} description={n.text} />)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section padding-global">
+    <div class="container-large lab-next">
+      <SectionLabel number="03" title="Next on the bench" />
+      <ul class="lab-next_list">
+        {
+          next.map((n) => (
+            <li class="heading-style-h1" data-reveal>
+              {n}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Pointer field: dots lean away from the pointer and spring back. Runs only while visible.
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-field]');
+  const ctx = canvas?.getContext('2d');
+  if (canvas && ctx) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const GAP = 26;
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let px = -999;
+    let py = -999;
+    let visible = false;
+    let t = 0;
+
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      draw();
+    };
+    const draw = () => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      // without a pointer, a slow point wanders so the field is never dead
+      const ax = px > -900 ? px : w / 2 + Math.cos(t * 0.6) * w * 0.3;
+      const ay = px > -900 ? py : h / 2 + Math.sin(t * 0.9) * h * 0.28;
+      for (let y = GAP / 2; y < h; y += GAP) {
+        for (let x = GAP / 2; x < w; x += GAP) {
+          const dx = x - ax;
+          const dy = y - ay;
+          const d = Math.hypot(dx, dy);
+          const f = Math.max(0, 1 - d / 150);
+          const ox = d ? (dx / d) * f * 16 : 0;
+          const oy = d ? (dy / d) * f * 16 : 0;
+          ctx.fillStyle = f > 0.02 ? `rgba(255, ${Math.round(90 + 50 * (1 - f))}, 31, ${0.35 + f * 0.65})` : 'rgba(154, 157, 166, 0.35)';
+          ctx.beginPath();
+          ctx.arc(x + ox, y + oy, 1.2 + f * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    };
+    const loop = () => {
+      if (!visible) return;
+      t += 0.016;
+      draw();
+      requestAnimationFrame(loop);
+    };
+    canvas.addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      px = e.clientX - r.left;
+      py = e.clientY - r.top;
+      if (still) draw();
+    });
+    canvas.addEventListener('pointerleave', () => {
+      px = py = -999;
+      if (still) draw();
+    });
+    new ResizeObserver(resize).observe(canvas);
+    new IntersectionObserver(([entry]) => {
+      const was = visible;
+      visible = entry.isIntersecting && !still;
+      if (visible && !was) loop();
+    }).observe(canvas);
+  }
+</script>
+
+<style>
+  .lab {
+    padding-bottom: var(--section-space);
+  }
+  .lab_grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-64) var(--grid-gutter);
+  }
+  .lab_card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--spacing-24);
+  }
+  .lab_card.is-wide {
+    grid-column: span 2;
+  }
+  .lab_card.is-full {
+    grid-column: 1 / -1;
+  }
+  .lab_stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 22.5rem;
+    overflow: clip;
+    border: 0.0625rem solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    background: var(--color-background-secondary);
+  }
+  .lab_info {
+    display: grid;
+    gap: var(--spacing-12);
+    padding-top: var(--spacing-16);
+    border-top: 0.0625rem solid var(--color-border-default);
+  }
+  .lab_heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-16);
+  }
+  .lab_info p {
+    max-width: 30rem;
+  }
+  .lab_tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-8);
+    font-size: 0.6875rem;
+  }
+  .lab_tags li {
+    padding: 0.375rem 0.625rem;
+    border: 0.0625rem solid var(--color-border-default);
+    border-radius: var(--radius-full);
+    color: var(--color-text-secondary);
+  }
+  .lab_aside {
+    max-width: 23.75rem;
+  }
+  .lab-block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 01 Pointer field */
+  .lab_stage canvas {
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+  }
+
+  /* 02 Flux line */
+  .lab_stage svg {
+    width: 100%;
+    height: 60%;
+    overflow: visible;
+  }
+  .lab_stage path {
+    stroke: var(--color-accent-primary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    vector-effect: none;
+    animation: lab-draw 4.5s var(--ease-in-out) infinite;
+  }
+  .lab_flux-trail {
+    stroke: var(--color-accent-secondary, #6e7bff) !important;
+    opacity: 0.5;
+    animation-delay: 0.35s !important;
+  }
+  @keyframes lab-draw {
+    0% {
+      stroke-dashoffset: 1;
+    }
+    45%,
+    55% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: -1;
+    }
+  }
+
+  /* 03 Wave type */
+  .lab_type {
+    display: flex;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 7.5rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .lab_type span {
+    display: inline-block;
+    animation: lab-wave 1.8s ease-in-out infinite alternate;
+    animation-delay: calc(var(--n) * 0.14s);
+  }
+  .lab_type span:last-child {
+    color: var(--color-accent-primary);
+  }
+  @keyframes lab-wave {
+    from {
+      transform: translateY(0.12em) rotate(-3deg);
+    }
+    to {
+      transform: translateY(-0.12em) rotate(3deg);
+    }
+  }
+
+  /* 04 Orbit */
+  .lab_orbit {
+    position: relative;
+    width: 15rem;
+    height: 15rem;
+    transform: rotateX(62deg) rotateZ(-18deg);
+  }
+  .lab_orbit i {
+    position: absolute;
+    inset: calc((1 - var(--s)) * 50%);
+    border: 0.0625rem solid var(--color-border-default);
+    border-radius: var(--radius-full);
+    animation: lab-spin var(--d) linear infinite;
+  }
+  .lab_orbit i::after {
+    content: '';
+    position: absolute;
+    top: -0.4375rem;
+    left: 50%;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-left: -0.4375rem;
+    border-radius: var(--radius-full);
+    background: var(--gradient-fire);
+  }
+  .lab_orbit i:nth-child(2)::after {
+    background: var(--color-text-primary);
+  }
+  .lab_orbit b {
+    position: absolute;
+    inset: 44%;
+    border-radius: var(--radius-full);
+    background: var(--color-accent-primary);
+  }
+  @keyframes lab-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* 05 Heat ring */
+  .lab_ring {
+    width: 13rem;
+    height: 13rem;
+    border-radius: var(--radius-full);
+    background: conic-gradient(from 0deg, #ff5a1f, #f0321e, #6e7bff, #ff8a1f, #ff5a1f);
+    -webkit-mask: radial-gradient(closest-side, transparent 52%, #000 56%);
+    mask: radial-gradient(closest-side, transparent 52%, #000 56%);
+    filter: blur(0.875rem);
+    animation: lab-spin 12s linear infinite;
+  }
+
+  /* 06 Signal */
+  .lab_bars {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 55%;
+  }
+  .lab_bars i {
+    width: 0.375rem;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--color-text-primary);
+    transform: scaleY(0.15);
+    animation: lab-bar 1.6s ease-in-out infinite alternate;
+    animation-delay: calc(var(--n) * -0.11s);
+  }
+  .lab_bars i:nth-child(4n + 2) {
+    background: var(--color-accent-primary);
+  }
+  @keyframes lab-bar {
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  /* 03 Next */
+  .lab-next {
+    display: grid;
+    gap: var(--spacing-64);
+  }
+  .lab-next_list li {
+    padding-block: var(--spacing-24);
+    border-top: 0.0625rem solid var(--color-border-default);
+    color: var(--color-text-secondary);
+    transition: color var(--duration-ui) var(--ease-in-out);
+  }
+  .lab-next_list li:last-child {
+    border-bottom: 0.0625rem solid var(--color-border-default);
+  }
+  @media (hover: hover) {
+    .lab-next_list li:hover {
+      color: var(--color-text-primary);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lab_stage * {
+      animation: none !important;
+    }
+    .lab_stage path {
+      stroke-dashoffset: 0;
+    }
+    .lab_bars i {
+      transform: scaleY(0.6);
+    }
+  }
+  @media (max-width: 61.9375rem) {
+    .lab_grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-48) var(--grid-gutter);
+    }
+    .lab_stage {
+      height: 18rem;
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    .lab_grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lab_card.is-wide,
+    .lab_card.is-full {
+      grid-column: auto;
+    }
+    .lab_stage {
+      height: 15rem;
+    }
+    .lab_type {
+      font-size: 5.5rem;
+    }
+    .lab_bars {
+      gap: 0.3125rem;
+    }
+    .lab-next {
+      gap: var(--spacing-32);
+    }
+    .lab-next_list li {
+      padding-block: var(--spacing-16);
+    }
+  }
+</style>

@@ -1,0 +1,119 @@
+/* FIREFLUX design tokens. Names match the Figma variables 1:1.
+   Sizes in rem, line-height unitless, letter-spacing in em. */
+
+:root {
+  /* Primitives */
+  --black-950: #07080a;
+  --navy-900: #0c1019;
+  --navy-800: #141a26;
+  --gray-800: #262c38;
+  --gray-600: #5a6170;
+  --gray-500: #8a91a0;
+  --gray-300: #c9cdd6;
+  --white-100: #e4e2dc;
+  --white-50: #f4f2ee;
+  --white-0: #ffffff;
+  --fire-400: #ff8a1f;
+  --fire-500: #ff5a1f;
+  --fire-600: #f0321e;
+  --fire-700: #c9240f;
+  --volt-500: #6e7bff;
+  --green-500: #3ddc97;
+  --red-500: #ff4d4d;
+
+  /* Color — Dark mode (default) */
+  --color-background-primary: var(--black-950);
+  --color-background-secondary: var(--navy-900);
+  --color-surface-primary: var(--navy-800);
+  --color-border-default: var(--gray-800);
+  --color-text-primary: var(--white-50);
+  --color-text-secondary: var(--gray-500);
+  --color-text-on-accent: var(--black-950);
+  --color-accent-primary: var(--fire-500);
+  --color-accent-hover: var(--fire-600);
+  --color-accent-active: var(--fire-700);
+  --color-contrast-background: var(--white-50);
+  --color-contrast-text: var(--black-950);
+  --color-contrast-text-secondary: var(--gray-600);
+  --color-digital-primary: var(--volt-500);
+  --color-status-success: var(--green-500);
+  --color-status-error: var(--red-500);
+
+  /* Gradients */
+  --gradient-fire: linear-gradient(90deg, var(--fire-400), var(--fire-500) 55%, var(--fire-600));
+
+  /* Spacing */
+  --spacing-4: 0.25rem;
+  --spacing-8: 0.5rem;
+  --spacing-12: 0.75rem;
+  --spacing-16: 1rem;
+  --spacing-24: 1.5rem;
+  --spacing-32: 2rem;
+  --spacing-48: 3rem;
+  --spacing-64: 4rem;
+  --spacing-96: 6rem;
+  --spacing-128: 8rem;
+  --spacing-160: 10rem;
+
+  /* Radius */
+  --radius-none: 0;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1.125rem;
+  --radius-full: 999rem;
+
+  /* Layout */
+  --container-large: 84rem; /* 1344 */
+  --page-margin: 3rem;
+  --grid-gutter: 1.5rem;
+  --section-space: 10rem;
+
+  /* Type */
+  --font-display: 'Funnel Display Variable', 'Funnel Display', system-ui, sans-serif;
+  --font-body: 'Geist Variable', 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+
+  /* Motion (CSS side; GSAP uses the same values in src/scripts/motion.ts) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* power3.out */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1); /* expo.out */
+  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1); /* power2.inOut */
+  --duration-micro: 300ms;
+  --duration-ui: 500ms;
+  --duration-reveal: 900ms;
+  --duration-hero: 1400ms;
+}
+
+/* Color — Light mode. Set data-theme="light" on any wrapper. */
+[data-theme='light'] {
+  --color-background-primary: var(--white-50);
+  --color-background-secondary: var(--white-100);
+  --color-surface-primary: var(--white-0);
+  --color-border-default: var(--gray-300);
+  --color-text-primary: var(--black-950);
+  --color-text-secondary: var(--gray-600);
+  --color-contrast-background: var(--black-950);
+  --color-contrast-text: var(--white-50);
+  --color-contrast-text-secondary: var(--gray-500);
+}
+
+/* Breakpoints: 1280, 991, 768, 390 */
+@media (max-width: 80rem) {
+  :root {
+    --page-margin: 2.5rem;
+    --section-space: 8rem;
+  }
+}
+@media (max-width: 61.9375rem) {
+  :root {
+    --page-margin: 2rem;
+    --grid-gutter: 1rem;
+    --section-space: 6rem;
+  }
+}
+@media (max-width: 47.9375rem) {
+  :root {
+    --page-margin: 1.25rem;
+    --grid-gutter: 0.75rem;
+    --section-space: 4rem;
+  }
+}

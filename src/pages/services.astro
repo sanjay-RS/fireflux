@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ServiceRow from '../components/ServiceRow.astro';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const groups = ['Design & Build', 'Content, Integration & Growth'] as const;
+const num = (n: number) => String(n).padStart(2, '0');
+---
+
+<Base
+  title="Services — Web Design, Webflow, Astro & GSAP | FIREFLUX"
+  description="Website design, Webflow development and migration, Figma to Webflow, Astro, CMS, integrations, GSAP animation, SEO and performance."
+>
+  <PageHero
+    title="Services"
+    intro="Two tracks. Design and build the site, then keep it growing: content, integrations, motion and search."
+  />
+  <section class="padding-global services">
+    <div class="container-large services_groups">
+      {
+        groups.map((g) => {
+          const items = services.filter((s) => s.data.group === g);
+          return (
+            <div class="services_group">
+              <div class="services_header text-style-label">
+                <p class="services_name">
+                  <span aria-hidden="true" />
+                  {g}
+                </p>
+                <p class="text-color-secondary">{num(items.length)} services</p>
+              </div>
+              <ul class="hover-list" data-hover-list>
+                {items.map((s) => (
+                  <ServiceRow number={num(s.data.order)} title={s.data.title} description={s.data.description} />
+                ))}
+              </ul>
+            </div>
+          );
+        })
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .services {
+    padding-bottom: var(--section-space);
+  }
+  .services_groups {
+    display: grid;
+    gap: var(--spacing-128);
+  }
+  .services_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-24);
+    border-top: 0.0625rem solid var(--color-text-primary);
+  }
+  .services_name {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+  }
+  @media (max-width: 47.9375rem) {
+    .services_groups {
+      gap: var(--spacing-64);
+    }
+  }
+  .services_name span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--color-accent-primary);
+  }
+</style>

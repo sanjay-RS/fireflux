@@ -1,0 +1,70 @@
+---
+// Put rows inside <ul data-hover-list>. On desktop one fire highlight glides between rows
+// (hoverLists in motion.ts). Without JS / on touch the rows are simply static.
+interface Props {
+  number: string;
+  title: string;
+  description: string;
+}
+const { number, title, description } = Astro.props;
+---
+
+<li class="service-row" data-hover-row>
+  <div class="service-row_inner" data-reveal>
+    <span class="service-row_number text-style-label">{number}</span>
+    <h3 class="service-row_title heading-style-h2">{title}</h3>
+    <p class="service-row_description text-size-large">{description}</p>
+  </div>
+</li>
+
+<style>
+  .service-row {
+    position: relative;
+    z-index: 1;
+    border-top: 0.0625rem solid var(--color-border-default);
+    transition: border-color 500ms var(--ease-in-out);
+  }
+  .service-row_inner {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: var(--grid-gutter);
+    align-items: start;
+    padding: var(--spacing-32) 0;
+  }
+  .service-row_number,
+  .service-row_title,
+  .service-row_description {
+    transition:
+      color 450ms var(--ease-in-out),
+      transform 800ms var(--ease-expo);
+  }
+  .service-row_number,
+  .service-row_description {
+    color: var(--color-text-secondary);
+  }
+  /* Hover state is set by JS (.is-hover) so colour and position follow the gliding highlight */
+  .service-row:global(.is-hover) {
+    border-top-color: transparent;
+  }
+  .service-row:global(.is-hover) + .service-row {
+    border-top-color: transparent;
+  }
+  .service-row:global(.is-hover) .service-row_number,
+  .service-row:global(.is-hover) .service-row_title,
+  .service-row:global(.is-hover) .service-row_description {
+    color: var(--color-text-on-accent);
+    transform: translateX(1.5rem);
+  }
+  .service-row:global(.is-hover) .service-row_description {
+    transform: translateX(0);
+  }
+  @media (max-width: 47.9375rem) {
+    .service-row_inner {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      padding: var(--spacing-24) 0;
+    }
+    .service-row_description {
+      grid-column: 2;
+    }
+  }
+</style>

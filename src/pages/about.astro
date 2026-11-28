@@ -1,0 +1,338 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import ServiceRow from '../components/ServiceRow.astro';
+import Button from '../components/Button.astro';
+import TextLink from '../components/TextLink.astro';
+import { site } from '../data/site';
+
+const linkedin = site.social.find((s) => s.label === 'LinkedIn');
+
+const facts = [
+  { label: 'Name', value: site.person },
+  { label: 'Role', value: site.role },
+  { label: 'Brand', value: `${site.name} — ${site.tagline}` },
+  { label: 'Based in', value: site.location },
+  { label: 'Email', value: site.email, href: `mailto:${site.email}` },
+  ...(linkedin ? [{ label: 'LinkedIn', value: 'Sanjay RS', href: linkedin.href, external: true }] : []),
+];
+
+// Edit freely: this is the bio copy.
+const bio = [
+  'I am Sanjay RS, a creative Webflow developer and creative technologist. FIREFLUX is the name I work under: FIRE for the craft and intent, FLUX for motion and constant change.',
+  'Most of my work starts in Figma and ends in the browser. I take a design system, rebuild it as clean, reusable classes and components in Webflow or Astro, then layer motion on top with GSAP once the structure is solid.',
+  'I care about the parts people do not see as much as the parts they do: a CMS a team can run on their own, pages that load fast, markup that search engines and screen readers both understand.',
+];
+
+const stack = [
+  { title: 'Figma', text: 'Design systems, variables, components and responsive rules before a single page is built.' },
+  { title: 'Webflow', text: 'Client-First class systems, CMS collections and components that stay easy to edit.' },
+  { title: 'Astro', text: 'Fast, content-driven sites with content collections and very little JavaScript shipped.' },
+  { title: 'JavaScript', text: 'Custom interactions, integrations and the logic no-code tools cannot reach.' },
+  { title: 'GSAP', text: 'Scroll, text and page motion: ScrollTrigger, SplitText and smooth scrolling.' },
+  { title: 'CMS', text: 'Content models shaped around how the team actually publishes.' },
+  { title: 'Performance', text: 'Image strategy, font loading and Core Web Vitals checked before launch.' },
+  { title: 'SEO / AEO', text: 'Semantic markup, metadata and structured data for search and answer engines.' },
+  { title: 'AI-assisted development', text: 'AI in the workflow where it speeds things up, with every line reviewed by hand.' },
+];
+
+const steps = [
+  { name: 'Discover', text: 'Goals, audience, content and the technical plan.' },
+  { name: 'Design', text: 'A Figma system: type, colour, components, responsive rules.' },
+  { name: 'Build', text: 'Webflow or Astro build on a reusable class and component system.' },
+  { name: 'Animate', text: 'GSAP interactions layered on once the structure is solid.' },
+  { name: 'Optimize', text: 'Performance, accessibility and SEO checks.' },
+  { name: 'Launch', text: 'Redirects, QA, handover and training.' },
+];
+
+const principles = [
+  { title: 'System first', text: 'Tokens, classes and components come before pages. The tenth page should be faster to build than the first.' },
+  { title: 'Motion with a reason', text: 'Animation guides attention, explains a change or gives feedback. If it does none of these, it goes.' },
+  { title: 'Fast by default', text: 'Performance is a design constraint from day one, not a clean-up job before launch.' },
+  { title: 'Built to hand over', text: 'Clear naming, a tidy CMS and a walkthrough, so the site keeps working after I step away.' },
+];
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<Base
+  title="About — Sanjay RS, Creative Webflow Developer | FIREFLUX"
+  description="FIREFLUX is the creative technology practice of Sanjay RS, a creative Webflow developer working across Figma, Webflow, Astro, GSAP, CMS and SEO."
+>
+  <!-- Hero -->
+  <section class="about-hero padding-global">
+    <div class="container-large about-hero_inner">
+      <p class="text-style-label text-color-secondary">About</p>
+      <h1 class="heading-style-display-l" data-lines>
+        <span class="line-mask"><span>One person.</span></span>
+        <span class="line-mask"><span>Design, code</span></span>
+        <span class="line-mask"><span>and <span class="text-color-accent">motion.</span></span></span>
+      </h1>
+      <p class="about-hero_intro text-size-large text-color-secondary" data-reveal>
+        FIREFLUX is a creative technology practice. It turns Figma files into websites that load fast, read clearly and
+        feel alive.
+      </p>
+    </div>
+  </section>
+
+  <!-- Bio -->
+  <section class="section padding-global background-color-secondary">
+    <div class="container-large about-block">
+      <SectionLabel number="01" title="Who" />
+      <div class="about-bio">
+        <div class="about-bio_image" data-image-reveal>
+          <img src="/work/portrait.webp" alt="" loading="lazy" decoding="async" width="1000" height="1250" />
+        </div>
+        <div class="about-bio_copy">
+          <div class="about-bio_text">
+            {
+              bio.map((p, i) => (
+                <p class:list={[i === 0 ? 'heading-style-h3' : 'text-size-large text-color-secondary']} data-reveal>
+                  {p}
+                </p>
+              ))
+            }
+          </div>
+          <dl class="about-facts" data-reveal>
+            {
+              facts.map((f) => (
+                <div class="about-facts_row">
+                  <dt class="text-style-label text-color-secondary">{f.label}</dt>
+                  <dd>
+                    {'href' in f ? (
+                      <a class="link-underline" href={f.href} target={'external' in f ? '_blank' : undefined} rel={'external' in f ? 'noopener' : undefined}>
+                        {f.value}
+                      </a>
+                    ) : (
+                      f.value
+                    )}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+          <div class="about-bio_actions" data-reveal>
+            <Button href="/contact">Start a project</Button>
+            <TextLink href="/work">See the work</TextLink>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stack -->
+  <section class="section padding-global">
+    <div class="container-large about-block">
+      <div class="section-header">
+        <div class="section-header_title">
+          <SectionLabel number="02" title="Connected stack" />
+          <h2 class="heading-style-h1" data-reveal>One workflow, from first frame to launch.</h2>
+        </div>
+        <p class="about-aside text-size-regular text-color-secondary" data-reveal>
+          Each tool hands over cleanly to the next, so nothing gets lost between design and the live site.
+        </p>
+      </div>
+      <ul class="hover-list" data-hover-list>
+        {stack.map((s, i) => <ServiceRow number={num(i)} title={s.title} description={s.text} />)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Workflow -->
+  <section class="section padding-global background-color-secondary">
+    <div class="container-large about-block">
+      <div class="section-header">
+        <div class="section-header_title">
+          <SectionLabel number="03" title="Workflow" />
+          <h2 class="heading-style-h1" data-reveal>Six steps. Same order every time.</h2>
+        </div>
+      </div>
+      <ol class="about-steps">
+        {
+          steps.map((s, i) => (
+            <li class="about-step" data-reveal>
+              <span class="about-step_number text-style-label text-color-accent">{num(i)}</span>
+              <h3 class="heading-style-h2">{s.name}</h3>
+              <p class="text-size-regular text-color-secondary">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Principles -->
+  <section class="section padding-global">
+    <div class="container-large about-block">
+      <div class="section-header">
+        <div class="section-header_title">
+          <SectionLabel number="04" title="Principles" />
+          <h2 class="heading-style-h1" data-reveal>How the work gets judged.</h2>
+        </div>
+      </div>
+      <ul class="about-principles">
+        {
+          principles.map((p) => (
+            <li class="about-principle" data-reveal>
+              <h3 class="heading-style-h3">{p.title}</h3>
+              <p class="text-size-regular text-color-secondary">{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-hero {
+    padding-block: var(--spacing-96) var(--section-space);
+  }
+  .about-hero_inner {
+    display: grid;
+    gap: var(--spacing-48);
+  }
+  .about-hero_intro {
+    max-width: 35rem;
+  }
+  .about-block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .about-block > :global(.section-label) {
+    margin-bottom: var(--spacing-96);
+  }
+  .about-aside {
+    max-width: 23.75rem;
+  }
+
+  /* Bio */
+  .about-bio {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--grid-gutter);
+    align-items: start;
+  }
+  .about-bio_image {
+    position: sticky;
+    top: 7rem;
+    aspect-ratio: 4 / 5;
+    overflow: clip;
+    border-radius: var(--radius-sm);
+  }
+  .about-bio_image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .about-bio_copy {
+    display: grid;
+    gap: var(--spacing-64);
+    max-width: 43.75rem;
+    margin-left: auto;
+  }
+  .about-bio_text {
+    display: grid;
+    gap: var(--spacing-24);
+  }
+  .about-facts {
+    margin: 0;
+  }
+  .about-facts_row {
+    display: grid;
+    grid-template-columns: 8.75rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--spacing-24);
+    padding-block: var(--spacing-16);
+    border-top: 0.0625rem solid var(--color-border-default);
+  }
+  .about-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .about-bio_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-32);
+  }
+
+  /* Workflow */
+  .about-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-64) var(--grid-gutter);
+  }
+  .about-step {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-16);
+    padding-top: var(--spacing-24);
+    border-top: 0.0625rem solid var(--color-text-primary);
+  }
+  .about-step_number {
+    margin-bottom: var(--spacing-32);
+  }
+
+  /* Principles */
+  .about-principles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gutter);
+  }
+  .about-principle {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-16);
+    padding: var(--spacing-32);
+    border: 0.0625rem solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+  }
+  .about-principle p {
+    max-width: 30rem;
+  }
+
+  @media (max-width: 61.9375rem) {
+    .about-bio {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-48);
+    }
+    .about-bio_image {
+      position: static;
+      max-width: 26.25rem;
+    }
+    .about-bio_copy {
+      margin-left: 0;
+    }
+    .about-block > :global(.section-label) {
+      margin-bottom: var(--spacing-48);
+    }
+    .about-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-48) var(--grid-gutter);
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    .about-hero {
+      padding-top: var(--spacing-48);
+    }
+    .about-hero_inner {
+      gap: var(--spacing-32);
+    }
+    .about-bio_copy {
+      gap: var(--spacing-48);
+    }
+    .about-steps,
+    .about-principles {
+      grid-template-columns: 1fr;
+    }
+    .about-facts_row {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+    }
+    .about-step_number {
+      margin-bottom: var(--spacing-8);
+    }
+    .about-principle {
+      padding: var(--spacing-24);
+    }
+  }
+</style>
