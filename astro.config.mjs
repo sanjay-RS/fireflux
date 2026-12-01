@@ -1,4 +1,3 @@
-// @ts-check
 import { defineConfig } from 'astro/config';
 
 // Site URL (used for canonical links, social share images and the sitemap).

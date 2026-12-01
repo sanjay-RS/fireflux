@@ -22,6 +22,7 @@
   --red-500: #ff4d4d;
 
   /* Color — Dark mode (default) */
+  color-scheme: dark;
   --color-background-primary: var(--black-950);
   --color-background-secondary: var(--navy-900);
   --color-surface-primary: var(--navy-800);
@@ -85,6 +86,7 @@
 
 /* Color — Light mode. Set data-theme="light" on any wrapper. */
 [data-theme='light'] {
+  color-scheme: light;
   --color-background-primary: var(--white-50);
   --color-background-secondary: var(--white-100);
   --color-surface-primary: var(--white-0);
@@ -94,6 +96,7 @@
   --color-contrast-background: var(--black-950);
   --color-contrast-text: var(--white-50);
   --color-contrast-text-secondary: var(--gray-500);
+  --color-status-success: #12a56b; /* darker green: readable on light */
 }
 
 /* Breakpoints: 1280, 991, 768, 390 */
